@@ -1,0 +1,331 @@
+
+
+
+local vu1 = {}
+local v2 = {
+    Enabled = false,
+    Keybind = "C",
+    Part = "HumanoidRootPart",
+    KOCheck = false,
+    WallCheck = false,
+    CrewCheck = false,
+    ForceFieldCheck = false,
+    Prediction = 0,
+    Fov = {
+        Properties = {
+            Visible = false,
+            Transparency = 1,
+            Filled = false,
+            Radius = 100
+        }
+    }
+}
+vu1.SilentAim = v2
+vu1.Misc = {
+    WalkSpeed = {
+        Enabled = false,
+        Speed = 100,
+        Keybind = "X"
+    },
+    Extra = {
+        NoSlowDown = false,
+        NoJumpCoolDown = false,
+        KeepInv = false
+    }
+}
+local vu3 = game:GetService("Players")
+local vu4 = vu3.LocalPlayer
+local v5 = vu4
+local vu6 = vu4.GetMouse(v5)
+local vu7 = workspace.CurrentCamera
+local v8 = game:GetService("RunService")
+local vu9 = game:GetService("UserInputService")
+local vu10 = game:GetService("Workspace")
+local function vu13()
+    vu1.Misc.WalkSpeed.Enabled = not vu1.Misc.WalkSpeed.Enabled
+    local v11 = vu4.Character
+    local vu12 = v11 and v11:FindFirstChildOfClass("Humanoid")
+    if vu12 then
+        vu12.WalkSpeed = vu1.Misc.WalkSpeed.Enabled and vu1.Misc.WalkSpeed.Speed or 16
+        vu12:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+            vu12.WalkSpeed = vu1.Misc.WalkSpeed.Enabled and vu1.Misc.WalkSpeed.Speed or 16
+        end)
+    end
+end
+vu9.InputBegan:Connect(function(p14, p15)
+    if not p15 then
+        if p14.UserInputType == Enum.UserInputType.Keyboard and p14.KeyCode.Name == vu1.Misc.WalkSpeed.Keybind then
+            vu13()
+        end
+    end
+end)
+local vu16 = Drawing.new("Circle")
+vu16.Visible = vu1.SilentAim.Fov.Properties.Visible
+vu16.Color = Color3.fromRGB(255, 255, 255)
+vu16.Transparency = vu1.SilentAim.Fov.Properties.Transparency
+vu16.Thickness = 2.5
+vu16.Filled = vu1.SilentAim.Fov.Properties.Filled
+vu16.NumSides = 100
+vu16.Radius = vu1.SilentAim.Fov.Properties.Radius
+v8.RenderStepped:Connect(function()
+    local v17 = vu9:GetMouseLocation()
+    vu16.Position = Vector2.new(v17.X, v17.Y)
+end)
+local function vu20(p18)
+    local v19 = false
+    if p18 and (p18.Character and vu1.SilentAim.KOCheck) and p18.Character:FindFirstChild("BodyEffects") then
+        if p18.Character.BodyEffects:FindFirstChild("K.O") then
+            v19 = p18.Character.BodyEffects["K.O"].Value
+        elseif p18.Character.BodyEffects:FindFirstChild("KO") then
+            v19 = p18.Character.BodyEffects.KO.Value
+        end
+    end
+    return v19
+end
+local function vu22(p21)
+    return p21:FindFirstChild("DataFolder") and (p21.DataFolder:FindFirstChild("Information") and (p21.DataFolder.Information:FindFirstChild("Crew") and (vu3.LocalPlayer:FindFirstChild("DataFolder") and (vu3.LocalPlayer.DataFolder:FindFirstChild("Information") and (vu3.LocalPlayer.DataFolder.Information:FindFirstChild("Crew") and (vu3.LocalPlayer.DataFolder.Information.Crew.Value ~= nil and (p21.DataFolder.Information.Crew.Value ~= nil and (p21.DataFolder.Information.Crew.Value ~= "" and vu3.LocalPlayer.DataFolder.Information.Crew.Value ~= "")))))))) and true or false
+end
+local function vu24(p23)
+    return p23:FindFirstChild("ForceField") and true or false
+end
+local function vu27(p25)
+    local v26 = p25.Character
+    if v26 and v26:FindFirstChild("HumanoidRootPart") then
+        return not vu10:FindPartOnRay(Ray.new(vu7.CFrame.Position, (v26.HumanoidRootPart.Position - vu7.CFrame.Position).unit * (v26.HumanoidRootPart.Position - vu7.CFrame.Position).magnitude), v26)
+    else
+        return false
+    end
+end
+local function vu37()
+    if not vu1.SilentAim.Enabled then
+        return nil
+    end
+    local v28 = vu1.SilentAim.Fov.Properties.Radius
+    local v29 = vu3
+    local v30, v31, v32 = pairs(v29:GetPlayers())
+    local v33 = nil
+    while true do
+        local v34
+        v32, v34 = v30(v31, v32)
+        if v32 == nil then
+            break
+        end
+        if v34 ~= vu4 and v34.Character and (v34.Character:FindFirstChild(vu1.SilentAim.Part) and not (vu20(v34) and vu1.SilentAim.KOCheck) and not (vu1.SilentAim.CrewCheck and vu22(v34) or vu1.SilentAim.ForceFieldCheck and vu24(v34))) then
+            local v35, _ = vu7:WorldToScreenPoint(v34.Character[vu1.SilentAim.Part].Position)
+            if not vu1.SilentAim.WallCheck or vu27(v34) then
+                local v36 = (vu16.Position - Vector2.new(v35.X, v35.Y)).Magnitude
+                if v36 < v28 then
+                    v33 = v34
+                    v28 = v36
+                end
+            end
+        end
+    end
+    return v33
+end
+local v38 = getrawmetatable(game)
+setreadonly(v38, false)
+local vu39 = v38.__index
+function v38.__index(p40, p41)
+    if not checkcaller() and (p40 == vu6 and vu1.SilentAim.Enabled) then
+        if p41 == "Hit" then
+            local v42 = vu37()
+            if v42 and v42.Character then
+                local v43 = v42.Character[vu1.SilentAim.Part]
+                local v44 = v43.Position + v43.Velocity * vu1.SilentAim.Prediction
+                return CFrame.new(v44)
+            end
+        elseif p41 == "Target" and game.PlaceId == 2788229376 then
+            local v45 = vu37()
+            if v45 and v45.Character then
+                local v46 = v45.Character[vu1.SilentAim.Part]
+                local v47 = v46.Position + v46.Velocity * vu1.SilentAim.Prediction
+                return CFrame.new(v47)
+            end
+        end
+    end
+    return vu39(p40, p41)
+end
+local v48 = game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name
+local v49 = "https://raw.githubusercontent.com/violin-suzutsuki/LinoriaLib/main/"
+local vu50 = loadstring(game:HttpGet(v49 .. "Library.lua"))()
+local v51 = loadstring(game:HttpGet(v49 .. "addons/ThemeManager.lua"))()
+local v52 = loadstring(game:HttpGet(v49 .. "addons/SaveManager.lua"))()
+local v53 = vu50
+local v54 = vu50.CreateWindow(v53, {
+    Title = Cruz Silent Aim | Made By Leite | " .. v48,
+    Center = true,
+    AutoShow = true,
+    TabPadding = 8,
+    MenuFadeTime = 0.2
+})
+local v55 = vu50
+vu50.Notify(v55, "Traced Silent Aim Loaded On " .. v48, 2)
+local v56 = {
+    Main = v54:AddTab("Combat"),
+    ["UI Settings"] = v54:AddTab("UI Settings")
+}
+local v57 = v56.Main:AddLeftGroupbox("Silent Aim")
+local v58 = v56.Main:AddRightGroupbox("Checks")
+local v59 = v56.Main:AddRightGroupbox("WalkSpeed")
+v57:AddToggle("Silent Aim", {
+    Text = "Enabled",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p60)
+        vu1.SilentAim.Enabled = p60
+    end
+}):AddKeyPicker("MyToggle", {
+    Default = vu1.SilentAim.Keybind,
+    SyncToggleState = true,
+    Mode = "Toggle",
+    Text = "Keybind",
+    NoUI = false
+})
+v57:AddDropdown("HitPartDropdown", {
+    Values = {
+        "Head",
+        "HumanoidRootPart",
+        "UpperTorso",
+        "LowerTorso"
+    },
+    Default = 2,
+    Multi = false,
+    Text = "Hit Part",
+    Tooltip = nil,
+    Callback = function(p61)
+        vu1.SilentAim.Part = p61
+    end
+})
+v57:AddInput("PredictionTextBox", {
+    Text = "Prediction",
+    Default = "0",
+    Placeholder = "Enter prediction value...",
+    Callback = function(p62)
+        local v63 = tonumber(p62)
+        if v63 then
+            vu1.SilentAim.Prediction = v63
+        end
+    end
+})
+v57:AddDivider()
+v57:AddToggle("FOVVisibleToggle", {
+    Text = "Show FOV",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p64)
+        vu1.SilentAim.Fov.Properties.Visible = p64
+        vu16.Visible = p64
+    end
+})
+v57:AddToggle("FOVFilledToggle", {
+    Text = "Filled",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p65)
+        vu1.SilentAim.Fov.Properties.Filled = p65
+        vu16.Filled = p65
+    end
+})
+v57:AddSlider("FOVSlider", {
+    Text = "FOV",
+    Default = 0,
+    Min = 0,
+    Max = 500,
+    Rounding = 0,
+    Compact = false,
+    Callback = function(p66)
+        vu1.SilentAim.Fov.Properties.Radius = p66
+        vu16.Radius = p66
+    end
+})
+v57:AddSlider("FOVTransparencySlider", {
+    Text = "FOV Transparency",
+    Default = 1,
+    Min = 0,
+    Max = 1,
+    Rounding = 2,
+    Compact = false,
+    Callback = function(p67)
+        vu1.SilentAim.Fov.Properties.Transparency = p67
+        vu16.Transparency = p67
+    end
+})
+v58:AddToggle("KoCheck", {
+    Text = "KO Check",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p68)
+        vu1.SilentAim.KOCheck = p68
+    end
+})
+v58:AddToggle("Wall Check", {
+    Text = "Wall Check",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p69)
+        vu1.SilentAim.WallCheck = p69
+    end
+})
+v58:AddToggle("Crew Check", {
+    Text = "Crew Check",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p70)
+        vu1.SilentAim.CrewCheck = p70
+    end
+})
+v58:AddToggle("ForceField Check", {
+    Text = "ForceField Check",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p71)
+        vu1.SilentAim.ForceFieldCheck = p71
+    end
+})
+v59:AddToggle("Walk Speed", {
+    Text = "Enabled",
+    Default = false,
+    Tooltip = nil,
+    Callback = function(p72)
+        vu1.Misc.WalkSpeed.Enabled = p72
+    end
+}):AddKeyPicker("MyToggle", {
+    Default = vu1.Misc.WalkSpeed.Keybind,
+    SyncToggleState = true,
+    Mode = "Toggle",
+    Text = "Keybind",
+    NoUI = false
+})
+v59:AddSlider("WalkSpeed Slider", {
+    Text = "Speed Vaule",
+    Default = 0,
+    Min = 0,
+    Max = 500,
+    Rounding = 2,
+    Compact = false,
+    Callback = function(p73)
+        vu1.Misc.WalkSpeed.Speed = p73
+    end
+})
+local v74 = v56["UI Settings"]:AddLeftGroupbox("Menu")
+v74:AddButton("Unload", function()
+    vu50:Unload()
+end)
+v74:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", {
+    Default = "End",
+    NoUI = true,
+    Text = "Menu keybind"
+})
+vu50.ToggleKeybind = Options.MenuKeybind
+v51:SetLibrary(vu50)
+v52:SetLibrary(vu50)
+v52:IgnoreThemeSettings()
+v52:SetIgnoreIndexes({
+    "MenuKeybind"
+})
+v51:SetFolder("MyScriptHub")
+v52:SetFolder("MyScriptHub/specific-game")
+v52:BuildConfigSection(v56["UI Settings"])
+v51:ApplyToTab(v56["UI Settings"])
+v52:LoadAutoloadConfig()
